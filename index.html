@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>대한민국 파크골프장 지도</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <!-- 로딩 화면 -->
+    <div id="loading-screen">
+        <div class="loader">
+            <div class="loader-icon">
+                <i class="fas fa-golf-ball-tee"></i>
+            </div>
+            <div class="loader-text">대한민국 파크골프장</div>
+            <div class="loader-sub">지도를 불러오는 중...</div>
+            <div class="loader-bar">
+                <div class="loader-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 헤더 -->
+    <header id="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-golf-ball-tee"></i>
+                <div class="logo-text">
+                    <h1>대한민국 파크골프장</h1>
+                    <span class="subtitle">전국 파크골프장을 지도에서 확인하세요</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="menu-toggle" class="btn-icon" title="목록 보기">
+                    <i class="fas fa-list"></i>
+                </button>
+                <button id="my-location-btn" class="btn-icon" title="내 위치">
+                    <i class="fas fa-location-dot"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <div id="main-container">
+        <!-- 지도 영역 -->
+        <div id="map-container">
+            <div id="map"></div>
+            
+            <!-- 지도 오버레이 컨트롤 -->
+            <div id="map-controls">
+                <div id="region-filter">
+                    <button class="filter-btn active" data-filter="all">
+                        <i class="fas fa-th-large"></i> 전체
+                    </button>
+                    <button class="filter-btn" data-filter="서울">
+                        <i class="fas fa-city"></i> 서울
+                    </button>
+                    <button class="filter-btn" data-filter="경기">
+                        <i class="fas fa-mountain"></i> 경기
+                    </button>
+                    <button class="filter-btn" data-filter="강원">
+                        <i class="fas fa-snowflake"></i> 강원
+                    </button>
+                    <button class="filter-btn" data-filter="충청">
+                        <i class="fas fa-tree"></i> 충청
+                    </button>
+                    <button class="filter-btn" data-filter="전라">
+                        <i class="fas fa-leaf"></i> 전라
+                    </button>
+                    <button class="filter-btn" data-filter="경상">
+                        <i class="fas fa-mountain-sun"></i> 경상
+                    </button>
+                    <button class="filter-btn" data-filter="제주">
+                        <i class="fas fa-umbrella-beach"></i> 제주
+                    </button>
+                </div>
+            </div>
+
+            <!-- 우측 상세 정보 패널 -->
+            <div id="detail-panel" class="hidden">
+                <div class="detail-panel-header">
+                    <div class="dp-header-top">
+                        <span id="dp-region" class="region-badge"></span>
+                        <button id="dp-close" class="btn-icon" title="닫기">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <h3 id="dp-name"></h3>
+                    <p id="dp-address"><i class="fas fa-map-pin"></i> <span></span></p>
+                </div>
+                <div class="detail-panel-body">
+                    <div class="dp-section">
+                        <h4><i class="fas fa-info-circle"></i> 기본 정보</h4>
+                        <div id="dp-basic-info"></div>
+                    </div>
+                    <div class="dp-section">
+                        <h4><i class="fas fa-flag-checkered"></i> 코스 정보</h4>
+                        <div id="dp-course-info"></div>
+                    </div>
+                    <div class="dp-section">
+                        <h4><i class="fas fa-clock"></i> 운영시간</h4>
+                        <div id="dp-hours"></div>
+                    </div>
+                    <div class="dp-section">
+                        <h4><i class="fas fa-ticket-alt"></i> 이용요금</h4>
+                        <p id="dp-fee"></p>
+                    </div>
+                    <div class="dp-section">
+                        <h4><i class="fas fa-phone"></i> 연락처</h4>
+                        <p id="dp-phone"></p>
+                    </div>
+                    <div class="dp-section">
+                        <h4><i class="fas fa-align-left"></i> 설명</h4>
+                        <p id="dp-description" class="dp-description"></p>
+                    </div>
+                    <div class="dp-section">
+                        <h4><i class="fas fa-wrench"></i> 편의시설</h4>
+                        <div id="dp-facilities"></div>
+                    </div>
+                    <div class="dp-section">
+                        <h4><i class="fas fa-map-marked-alt"></i> 주변 관광</h4>
+                        <div id="dp-amenities"></div>
+                    </div>
+                </div>
+                <div class="detail-panel-footer">
+                    <a id="dp-website" href="#" target="_blank" class="btn-primary" rel="noopener">
+                        <i class="fas fa-globe"></i> 홈페이지
+                    </a>
+                    <button id="dp-direction" class="btn-secondary">
+                        <i class="fas fa-directions"></i> 길찾기
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 사이드바 (목록 패널) -->
+        <aside id="sidebar" class="collapsed">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-list"></i> 파크골프장 목록</h2>
+                <button id="sidebar-close" class="btn-icon">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="search-input" placeholder="이름, 지역 검색..." />
+                <button id="search-clear" class="btn-icon hidden">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+            </div>
+            <div class="sidebar-stats">
+                <span id="result-count"></span>
+            </div>
+            <div id="list-container" class="sidebar-list"></div>
+        </aside>
+
+        <!-- 상세 정보 모달 -->
+        <div id="detail-modal" class="modal hidden">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <button class="modal-close btn-icon">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="modal-body">
+                    <div id="detail-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 알림 토스트 -->
+        <div id="toast" class="hidden">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 대한민국 파크골프장 지도</p>
+            <p class="footer-note">운영 정보는 변동될 수 있으니 방문 전 각 파크골프장에 확인하세요.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="data/parkgolf.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
